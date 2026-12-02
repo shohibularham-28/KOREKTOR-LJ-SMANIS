@@ -1,0 +1,859 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Koreksi Lembar Jawab PSAS</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f6f5f1;--card:#fff;--tx:#1d1d1b;--mut:#6b6a65;--bd:#dcdad2;--ac:#1f6f5c;--ok:#1f8a4c;--bad:#c0392b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#161615;--card:#212120;--tx:#ecebe6;--mut:#a09f98;--bd:#383835;--ac:#4cb89d;--ok:#4cc27d;--bad:#ef7a6c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#161615;--card:#212120;--tx:#ecebe6;--mut:#a09f98;--bd:#383835;--ac:#4cb89d;--ok:#4cc27d;--bad:#ef7a6c}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;padding:14px}
+main{max-width:960px;margin:0 auto}
+h1{font-size:20px;margin:4px 0 2px}h2{font-size:15px;margin:0 0 8px}
+p.s{color:var(--mut);margin:0 0 10px;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:12px}
+label{display:block;font-size:12px;color:var(--mut);margin:8px 0 3px}
+input,textarea,button,select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:7px 9px}
+textarea,input[type=text],select{width:100%}textarea{font-family:ui-monospace,monospace;min-height:64px}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>div{flex:1;min-width:90px}
+button{cursor:pointer}button.p{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:600}
+.sc{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:640px}
+th,td{padding:5px 6px;border-bottom:1px solid var(--bd);text-align:left;font-size:13px}
+td input{padding:4px 6px;width:100%}.mono{font-family:ui-monospace,monospace;letter-spacing:1px}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad)}
+canvas{touch-action:none;width:100%;height:auto;border:1px solid var(--bd);border-radius:8px;display:block}
+.cal input{width:80px}
+.ri{border:1px solid var(--bd);border-radius:8px;padding:8px 10px;margin-bottom:8px}.ri .rd{margin-top:8px;overflow-x:auto}
+.nc{display:block;max-width:280px;width:100%;height:auto;border:1px solid var(--bd);border-radius:6px;margin-bottom:4px;background:#fff}
+#tb tr.cur td{background:color-mix(in srgb,var(--ac) 22%,transparent)}
+#tb tr.cur td:first-child{box-shadow:inset 4px 0 0 var(--ac);font-weight:700}
+#pw{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+#pw>.cv{flex:1 1 520px;min-width:0}
+#un{flex:0 0 300px;max-width:100%;position:sticky;top:8px;max-height:80vh;overflow:auto;border:1px solid var(--bd);border-radius:10px;padding:8px;background:var(--card)}
+#un h3{font-size:14px;margin:0 0 6px}
+.ur{display:flex;align-items:center;gap:4px;padding:4px 0;border-bottom:1px solid var(--bd)}
+.ur b{width:26px}.ur .s{width:40px;margin:0;font-size:11px}
+.ur button{padding:3px 7px;min-width:28px}
+.ur button.sel{background:var(--ac);border-color:var(--ac);color:#fff;font-weight:700}.ur button.kb{box-shadow:inset 0 0 0 2px #2a6ff0}.ur.und{background:color-mix(in srgb,#e6b800 20%,transparent)}
+#tb tr.cur td input{background:transparent;font-weight:600}
+[hidden]{display:none!important}
+.tabs{display:flex;gap:6px;margin:0 0 12px;position:sticky;top:0;z-index:5;background:var(--bg);padding:6px 0}
+.tabs button{flex:1;padding:10px 6px;font-weight:600}
+.tabs button.on{background:var(--ac);border-color:var(--ac);color:#fff}
+</style>
+</head>
+<body>
+<main>
+<h1>Koreksi Lembar Jawab PSAS</h1>
+<p class="s">Semua diproses di browser Anda. Gambar tidak diunggah ke server mana pun.</p>
+
+<div class="tabs"><button data-t="1" class="on">1. Kunci &amp; pengaturan</button><button data-t="2">2. Upload lembar jawab</button><button data-t="3">3. Manual (foto)</button></div>
+
+<section id="t1">
+<div class="card">
+<h2>Kunci jawaban</h2>
+<div class="row">
+<div style="flex:2;min-width:200px"><label>Pilih kunci tersimpan</label><select id="ksel"><option value="">— pilih kunci —</option></select></div>
+<div style="align-self:end"><button id="knew">+ Kunci baru</button> <button id="kdel">Hapus</button></div>
+</div>
+<label>Nama kunci</label><input type="text" id="kname" placeholder="mis. Bahasa Inggris XI - PSAS 1">
+<label>Kunci jawaban (huruf A–E berurutan, spasi/koma diabaikan)</label>
+<textarea id="key" placeholder="ABCDE..."></textarea>
+<div class="row">
+<div><label>Jumlah soal PG (maks 60)</label><input id="n" type="number" value="40" min="1" max="60"></div>
+<div><label>Sensitivitas coretan (50–95)</label><input id="thr" type="number" value="85" min="50" max="95"></div>
+</div>
+<button class="p" id="ksave" style="margin-top:8px">Simpan kunci</button> <span class="s" id="kst"></span>
+</div>
+</section>
+
+<section id="t2" hidden>
+<div class="card">
+<h2>Nama siswa &amp; upload lembar jawab</h2>
+<label>Daftar nama siswa, satu baris satu nama (opsional). Jika diisi, tombol “Baca nama otomatis” mencocokkan tulisan di lembar dengan daftar ini; “Terapkan nama” mengisi sesuai urutan lembar</label>
+<textarea id="names" placeholder="Alifiana Sutan S&#10;Amanda Rizky Zakya"></textarea>
+<button id="an" style="margin-top:6px">Terapkan nama</button>
+<h2 style="margin-top:14px">Upload lembar jawab</h2>
+<p class="s">PDF dari scanner Brother (satu halaman = satu siswa). Lembar yang miring atau bergeser otomatis diluruskan dan mengikuti garis tabel. Rekap mengikuti urutan nama file, lalu urutan halaman. JPG/PNG juga bisa.</p>
+<input id="f" type="file" accept="application/pdf,image/*" multiple>
+<p class="s" id="st" style="margin-top:8px"></p>
+</div>
+
+<div class="card" id="res" hidden>
+<h2>Rekap nilai PG</h2>
+<p class="s" id="sum"></p>
+<div class="sc"><table><thead><tr><th>No</th><th>Nama (dari lembar)</th><th>Jawaban terbaca (<span id="nh"></span> soal pertama, bisa diedit)</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Nilai</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+<p class="s">Setiap coretan dihitung jawaban; coretan yang ditimpa <b>=</b> (dua garis mendatar) dianggap koreksi, bukan jawaban. Tanda: <b>-</b> kosong, <b>*</b> ganda/ragu (dianggap salah). Cek baris bertanda * lewat tombol Lihat, lalu perbaiki di kolom jawaban.</p>
+<button id="ocr">Baca nama otomatis (eksperimental)</button> <span class="s" id="ocs"></span>
+<p class="s">Nama diambil dari kolom NAMA di lembar jawab (bukan nama file/halaman). Baca otomatis kurang akurat untuk tulisan tangan; isi Daftar nama siswa dulu agar hasilnya dicocokkan. Hanya lembar yang namanya masih kosong yang diisi. Selalu cek dengan gambar di atas kolom nama.</p>
+<button class="p" id="csv">Unduh Excel (.xlsx)</button>
+<h2 style="margin-top:16px">Simpan ke database</h2>
+<label>Judul penyimpanan</label><input type="text" id="sjudul" placeholder="mis. XI-A Bahasa Inggris PSAS">
+<button class="p" id="ssave" style="margin-top:8px">Simpan hasil + PDF</button> <span class="s" id="sst"></span>
+</div>
+
+</section>
+
+<section id="t3" hidden>
+<div class="card">
+<h2>Manual: foto per siswa</h2>
+<p class="s">Tambah kelas, isi daftar nama, lalu simpan. Di daftar, tiap siswa punya tombol Foto untuk memotret lembar jawabnya. Hasil dibaca sama seperti metode upload; foto disimpan dalam ukuran kecil (maks 30 KB). Kunci, jumlah soal, dan sensitivitas diambil dari tab 1.</p>
+<div class="row"><div style="flex:2;min-width:200px"><label>Kelas</label><select id="kl"><option value="">— pilih kelas —</option></select></div>
+<div style="align-self:end"><button id="kladd">+ Kelas baru</button> <button id="kldel">Hapus kelas</button></div></div>
+<div id="mbox" hidden>
+<label>Daftar nama siswa (satu baris satu nama; nama yang sudah ada di kelas dilewati)</label>
+<textarea id="mnames" placeholder="Alifiana Sutan S&#10;Amanda Rizky Zakya"></textarea>
+<button class="p" id="mnsave" style="margin-top:6px">Simpan daftar nama</button>
+</div>
+<p class="s" id="mst" style="margin-top:8px"></p>
+</div>
+<div class="card" id="mres" hidden>
+<h2>Daftar siswa</h2><p class="s" id="msum"></p>
+<div class="sc"><table><thead><tr><th>No</th><th>Nama</th><th>Foto</th><th>Jawaban terbaca (bisa diedit)</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Nilai</th><th></th></tr></thead><tbody id="mtb"></tbody></table></div>
+<button class="p" id="mxl" style="margin-top:8px">Unduh Excel kelas (.xlsx)</button>
+</div>
+<input type="file" id="cam" accept="image/*" capture="environment" hidden>
+</section>
+
+<div class="card" id="pvc" hidden>
+<h2>Pratinjau: <span id="pn"></span></h2>
+<div style="display:flex;gap:8px;align-items:center;margin-bottom:8px;flex-wrap:wrap"><button id="bp">◀ Sebelumnya</button><button id="bn" class="p">Berikutnya ▶</button><span class="s" id="pi" style="margin:0"></span><span class="s" style="margin:0">(tombol panah ← → juga bisa)</span></div>
+<div id="pnw" style="margin-bottom:10px"><img id="pnc" class="nc" style="max-width:460px" alt="Nama pada lembar"><input type="text" id="pni" placeholder="Ketik nama dari lembar, Enter = lembar berikutnya"></div>
+<p class="s" id="pa"></p>
+<p class="s">Garis oranye = tabel yang terdeteksi. Hijau = benar, merah = salah, garis biru = kunci, abu-abu = X yang dikoreksi (bukan jawaban). Seret tabel untuk menggeser, seret tepi atau sudut oranye untuk mengubah ukuran (atau isi batas lalu Terapkan).</p>
+<div class="row cal">
+<div><label>Kiri</label><input id="gl" type="number"></div>
+<div><label>Atas</label><input id="gt" type="number"></div>
+<div><label>Kanan</label><input id="gr" type="number"></div>
+<div><label>Bawah</label><input id="gb" type="number"></div>
+<div style="align-self:end"><button id="ap">Terapkan</button> <button id="rd">Deteksi ulang</button> <button id="mk">Jadikan kunci</button></div>
+</div>
+<label>Putar kunci/tabel: <b id="rv">0.0</b>° (geser sampai garis oranye pas dengan tabel)</label>
+<input id="rt" type="range" min="-5" max="5" step="0.1" value="0" style="width:100%">
+<div id="pw"><div class="cv"><canvas id="pv"></canvas></div><div id="un"></div></div>
+</div>
+<div class="card" id="rwy" hidden><h2>Riwayat hasil tersimpan</h2>
+<button id="rld">Muat riwayat</button> <span class="s" id="rst"></span>
+<div id="rl" style="margin-top:8px"></div></div>
+</main>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/exceljs/4.4.0/exceljs.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+if(window.pdfjsLib)pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const TW=1400,tick=()=>new Promise(r=>setTimeout(r,0));
+let S=[],cur=-1;
+
+function toGray(d,n){const g=new Uint8Array(n);for(let i=0;i<n;i++)g[i]=(d[i*4]*.3+d[i*4+1]*.59+d[i*4+2]*.11)|0;return g}
+function median(g){const h=new Uint32Array(256);let n=0;for(let i=0;i<g.length;i+=7){h[g[i]]++;n++}let a=0;for(let v=0;v<256;v++){a+=h[v];if(a>=n/2)return v}return 200}
+function clusters(a,min){const o=[];let st=-1;for(let i=0;i<a.length;i++){if(a[i]>=min){if(st<0)st=i}else if(st>=0){o.push((st+i-1)/2);st=-1}}if(st>=0)o.push((st+a.length-1)/2);return o}
+
+// estimasi sudut miring: garis tabel menjadi paling tajam di histogram baris
+function skew(g,w,h,bg){
+  const D=bg*.72,X=[],Y=[];
+  for(let y=0;y<h;y+=2){const o=y*w;for(let x=0;x<w;x+=2)if(g[o+x]<D){X.push(x);Y.push(y)}}
+  const n=X.length,hist=new Int32Array(h+2*w);
+  const sc=a=>{const c=Math.cos(a),s=Math.sin(a);hist.fill(0);for(let i=0;i<n;i++)hist[(Y[i]*c-X[i]*s+w)|0]++;let t=0;for(let i=0;i<hist.length;i++)t+=hist[i]*hist[i];return t};
+  let best=0,bs=-1;
+  for(let d=-5;d<=5;d+=.25){const s=sc(d*Math.PI/180);if(s>bs){bs=s;best=d}}
+  const c0=best;for(let d=c0-.25;d<=c0+.25;d+=.05){const s=sc(d*Math.PI/180);if(s>bs){bs=s;best=d}}
+  return best*Math.PI/180;
+}
+function prep(c){
+  const w=c.width,h=c.height;
+  let g=toGray(c.getContext('2d').getImageData(0,0,w,h).data,w*h);
+  const bg=median(g),a=skew(g,w,h,bg);
+  if(Math.abs(a)>.0005){
+    const c2=document.createElement('canvas');c2.width=w;c2.height=h;const x=c2.getContext('2d');
+    x.fillStyle=`rgb(${bg},${bg},${bg})`;x.fillRect(0,0,w,h);
+    x.translate(w/2,h/2);x.rotate(-a);x.drawImage(c,-w/2,-h/2);
+    g=toGray(x.getImageData(0,0,w,h).data,w*h);c2.width=0;
+  }
+  c.width=0;
+  return {g,w,h,bg,ang:a*180/Math.PI};
+}
+function snap(L,R,n,cl,tol){const o=[];for(let i=0;i<n;i++){const e=L+(R-L)*i/(n-1);let b=e,bd=tol;for(const c of cl){const d=Math.abs(c-e);if(d<bd){bd=d;b=c}}o.push(b)}return o}
+
+// deteksi tabel: cocokkan pola garis berjarak sama (12 horizontal, 37 vertikal) pada proyeksi piksel gelap
+function fit(p,n,pmin,pmax,t0,t1,st){
+  const len=p.length,r=3,m=new Float32Array(len);
+  for(let i=0;i<len;i++){let v=0;for(let j=Math.max(0,i-r);j<=Math.min(len-1,i+r);j++)if(p[j]>v)v=p[j];m[i]=v}
+  let best={sc:-1,t:0,pt:pmin};
+  for(let pt=pmin;pt<=pmax;pt+=st){
+    const span=pt*(n-1);
+    for(let t=t0;t<=t1&&t+span<len;t++){
+      let s=0;for(let k=0;k<n;k++)s+=m[Math.round(t+k*pt)];
+      if(s>best.sc*n)best={sc:s/n,t,pt};
+    }
+  }
+  return best;
+}
+// haluskan posisi tiap garis: cari puncak terdekat, regresi linear, buang outlier
+function refine(raw,n,t,pt){
+  const len=raw.length;let P=[];
+  for(let k=0;k<n;k++){
+    const e=t+k*pt,w=Math.max(3,pt*.3);let b=-1,bv=.12;
+    for(let x=Math.max(0,Math.round(e-w));x<=Math.min(len-1,Math.round(e+w));x++)if(raw[x]>bv){bv=raw[x];b=x}
+    if(b>=0){let sw=0,sx=0;for(let x=b-3;x<=b+3;x++)if(x>=0&&x<len){sw+=raw[x];sx+=raw[x]*x}P.push([k,sx/sw])}
+  }
+  let a=t,bb=pt;
+  for(let it=0;it<2&&P.length>=3;it++){
+    const m=P.length;let sk=0,sp=0,skk=0,skp=0;
+    for(const [k,x] of P){sk+=k;sp+=x;skk+=k*k;skp+=k*x}
+    const den=m*skk-sk*sk;if(!den)break;
+    bb=(m*skp-sk*sp)/den;a=(sp-bb*sk)/m;
+    if(it===0){const q=P.filter(([k,x])=>Math.abs(x-(a+bb*k))<=Math.max(3,pt*.12));if(q.length>=3)P=q}
+  }
+  const pm=new Map(P);
+  return Array.from({length:n},(_,k)=>{const e=a+bb*k,x=pm.get(k);return x!==undefined&&Math.abs(x-e)<4?x:e});
+}
+function detect(s){
+  const {g,w,h}=s;let best=null;
+  for(const f of [.72,.84]){
+    const D=s.bg*f,rc=new Float32Array(h);let mx=1;
+    for(let y=0;y<h;y++){let c=0;const o=y*w;for(let x=0;x<w;x++)if(g[o+x]<D)c++;rc[y]=c;if(c>mx)mx=c}
+    const ph=rc.map(v=>Math.min(1,v/(mx*.85))**2),F=fit(ph,12,h*.008,h*.05,0,h-1,.25);
+    const Hl=refine(ph,12,F.t,F.pt),Ti=Math.max(0,Math.round(Hl[0])),Bi=Math.min(h-1,Math.round(Hl[11]));
+    const cc=new Float32Array(w);
+    for(let y=Ti;y<=Bi;y++){const o=y*w;for(let x=0;x<w;x++)if(g[o+x]<D)cc[x]++}
+    const pv=cc.map(v=>Math.min(1,v/((Bi-Ti+1)*.9))**2),Fv=fit(pv,37,w*.5/36,w*.99/36,0,w*.35,.08);
+    const Vl=refine(pv,37,Fv.t,Fv.pt),conf=(F.sc+Fv.sc)/2;
+    if(!best||conf>best.conf)best={H:Hl,V:Vl,conf};
+    if(conf>.7)break;
+  }
+  if(best.conf<.35)best={V:snap(w*.05,w*.96,37,[],0),H:snap(h*.27,h*.5,12,[],0),conf:best.conf};
+  s.V=best.V;s.H=best.H;s.conf=best.conf;
+}
+
+function rp(s,x,y){const a=(s.rot||0)*Math.PI/180,cx=(s.V[0]+s.V[36])/2,cy=(s.H[0]+s.H[11])/2,dx=x-cx,dy=y-cy,c=Math.cos(a),n=Math.sin(a);return [cx+dx*c-dy*n,cy+dx*n+dy*c]}
+// baca satu kotak: ambang adaptif per kotak, buang garis tepi, lalu cari pola X (dua diagonal) dan coretan mendatar (=)
+function cellFeat(s,x0,y0,x1,y1){
+  const {g,w}=s,sens=+$('thr').value||75,ix=(x1-x0)*.06,iy=(y1-y0)*.06,xa=Math.round(x0+ix),xb=Math.round(x1-ix),ya=Math.round(y0+iy),yb=Math.round(y1-iy),bw=xb-xa,bh=yb-ya,E={d:0,dm:0,c1:0,c2:0,st:0};
+  if(bw<6||bh<6)return E;
+  const gv=new Uint8Array(bw*bh);
+  for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){const p=rp(s,xa+x,ya+y),px=Math.round(p[0]),py=Math.round(p[1]);gv[y*bw+x]=px>=0&&py>=0&&px<w&&py<s.h?g[py*w+px]:255}
+  const so=gv.slice().sort(),med=so[so.length>>1],lo=so[Math.floor(so.length*.01)],ct=med-lo;
+  if(ct<26)return E;
+  const th=med-Math.max(12,ct*(100-sens)*.016),m=new Uint8Array(bw*bh);let dk=0;
+  for(let i=0;i<m.length;i++)if(gv[i]<th){m[i]=1;dk++}
+  for(let x=0;x<bw;x++){let run=0,mx=0;for(let y=0;y<bh;y++){if(m[y*bw+x]){run++;if(run>mx)mx=run}else run=0}if(mx>=bh*.75)for(let xx=Math.max(0,x-1);xx<=Math.min(bw-1,x+1);xx++)for(let y=0;y<bh;y++)m[y*bw+xx]=0}
+  let st=0;const kill=[];
+  for(let y=0;y<bh;y++){let run=0,mx=0;for(let x=0;x<bw;x++){if(m[y*bw+x]){run++;if(run>mx)mx=run}else run=0}if(mx>=bw*.6)kill.push(y)}
+  {let last=-9;for(const y of kill){if(y>=bh*.15&&y<=bh*.85&&y-last>2)st++;last=y}}
+  for(const y of kill)for(let dy=-1;dy<=1;dy++){const yy=y+dy;if(yy>=0&&yy<bh)for(let x=0;x<bw;x++)m[yy*bw+x]=0}
+  let dm=0;for(let i=0;i<m.length;i++)dm+=m[i];
+  const r=Math.max(2,Math.round(bh*.17)),xs0=Math.round(bw*.2),xs1=Math.round(bw*.8);
+  const cv=f=>{let c=0,n=0;for(let x=xs0;x<xs1;x++){n++;const yc=f(x);for(let y=Math.max(0,yc-r);y<=Math.min(bh-1,yc+r);y++)if(m[y*bw+x]){c++;break}}return n?c/n:0};
+  return {d:dk/(bw*bh),dm:dm/(bw*bh),c1:cv(x=>Math.round(x*(bh-1)/(bw-1))),c2:cv(x=>Math.round((bw-1-x)*(bh-1)/(bw-1))),st};
+}
+function read(s){
+  const {V,H}=s;s.fr=[];
+  for(let q=0;q<60;q++){
+    const b=(q/10)|0,r=q%10,y0=H[r+1],y1=H[r+2],row=[];
+    for(let o=0;o<5;o++){const c=b*6+1+o;row.push(cellFeat(s,V[c],y0,V[c+1],y1))}
+    s.fr.push(row);
+  }
+  decide(s);
+}
+// setiap coretan = jawaban. Pengecualian: coretan yang ditimpa "=" (dua garis mendatar) = koreksi, bukan jawaban
+function decide(s){
+  s.can=[];
+  s.ans=s.fr.map((row,q)=>{
+    const xs=f=>Math.min(f.c1,f.c2),sc=f=>f.dm*(.15+xs(f)*xs(f));
+    const t=row.map(f=>f.dm>=.02?(f.st>=2?'c':'x'):'');
+    s.can[q]=t.map((v,i)=>v==='c'?i:-1).filter(i=>i>=0);
+    const k=t.map((v,i)=>v==='x'?i:-1).filter(i=>i>=0);
+    if(!k.length)return '-';
+    k.sort((a,b)=>sc(row[b])-sc(row[a]));
+    if(k.length>1&&sc(row[k[0]])<sc(row[k[1]])*1.5)return '*';
+    return 'ABCDE'[k[0]];
+  }).join('');
+}
+
+const nm=(s,i)=>s.name||('Siswa '+(i+1));
+// potong kolom NAMA dari lembar (posisi relatif terhadap tabel PG)
+function nameCrop(s,a,b,sc){
+  const W=s.V[36]-s.V[0],x0=Math.max(0,Math.round(s.V[0]+a*W)),x1=Math.min(s.w,Math.round(s.V[0]+b*W)),y0=Math.max(0,Math.round(s.H[0]-.125*W)),y1=Math.min(s.h,Math.round(s.H[0]-.072*W)),w=x1-x0,h=y1-y0,c=document.createElement('canvas');
+  if(w<10||h<5){c.width=10;c.height=5;return c}
+  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d'),im=tx.createImageData(w,h),d=im.data,k=235/Math.max(60,s.bg);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.min(255,s.g[(y0+y)*s.w+x0+x]*k)|0,i=(y*w+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  tx.putImageData(im,0,0);
+  c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));
+  const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(t,0,0,c.width,c.height);t.width=0;return c;
+}
+function nameImg(s){
+  if(!s.V)return '';
+  const key=[s.V[0],s.V[36],s.H[0]].map(Math.round).join();
+  if(s.ncK!==key){const W=s.V[36]-s.V[0],c=nameCrop(s,0,.55,Math.min(1,560/Math.max(1,.55*W)));s.nc=c.toDataURL('image/jpeg',.82);s.ncK=key;c.width=0}
+  return s.nc;
+}
+function keyArr(){return $('key').value.toUpperCase().replace(/[^A-E]/g,'').split('')}
+function scoreWith(ans,k,n){let ok=0,ko=0;for(let i=0;i<n;i++){if(ans[i]===k[i])ok++;else if(ans[i]==='-'||!ans[i])ko++}return {n,ok,ko,sl:n-ok-ko,pg:n?ok/n*100:0}}
+function score(s){return scoreWith(s.ans,keyArr(),Math.min(60,+$('n').value||0))}
+
+function push(p,name){const s={name:'',src:name,...p};detect(s);read(s);S.push(s)}
+async function add(files){
+  files=[...files].sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));
+  const start=S.length;$('st').textContent='Memproses...';
+  try{
+    for(const f of files){
+      const base=f.name.replace(/\.[^.]+$/,'');
+      if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){
+        if(!window.pdfjsLib)throw new Error('pdf.js gagal dimuat, coba simpan scan sebagai JPG');
+        const pdf=await pdfjsLib.getDocument({data:await f.arrayBuffer()}).promise;
+        for(let p=1;p<=pdf.numPages;p++){
+          const pg=await pdf.getPage(p),v=pg.getViewport({scale:TW/pg.getViewport({scale:1}).width});
+          const c=document.createElement('canvas');c.width=Math.round(v.width);c.height=Math.round(v.height);
+          await pg.render({canvasContext:c.getContext('2d'),viewport:v}).promise;
+          push(prep(c),pdf.numPages>1?base+' hal '+p:base);{const q=S[S.length-1];q.file=f;q.pg=p}
+          $('st').textContent='Memproses '+(S.length-start)+'...';await tick();
+        }
+      }else{
+        const bm=await createImageBitmap(f),c=document.createElement('canvas');
+        c.width=TW;c.height=Math.round(bm.height*TW/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+        push(prep(c),base);{const q=S[S.length-1];q.file=f;q.pg=1}await tick();
+      }
+    }
+  }catch(err){$('st').textContent='Gagal: '+err.message;return}
+  $('st').textContent='Selesai: '+(S.length-start)+' lembar dibaca.';
+  applyNames();render();show(start);
+}
+function applyNames(){
+  const nm=$('names').value.split('\n').map(x=>x.trim());
+  S.forEach((s,i)=>{if(nm[i])s.name=nm[i]});
+}
+
+function render(){
+  $('res').hidden=!S.length;$('nh').textContent=Math.min(60,+$('n').value||0);
+  $('tb').innerHTML=S.map((s,i)=>{const r=score(s);
+    return `<tr${i===cur?' class="cur"':''}><td>${i+1}</td><td><img class="nc" src="${nameImg(s)}" alt="Nama pada lembar"><input data-i="${i}" data-f="name" value="${esc(s.name)}" placeholder="Ketik nama"></td>
+    <td><input class="mono" data-i="${i}" data-f="ans" value="${esc(s.ans.slice(0,r.n))}" maxlength="${r.n}"></td>
+    <td class="ok">${r.ok}</td><td class="bad">${r.sl}</td><td>${r.ko}</td>
+    <td><b>${r.pg.toFixed(1)}</b></td><td><button data-v="${i}">Lihat</button></td></tr>`}).join('');
+  const p=S.map(s=>score(s).pg);
+  $('sum').textContent=S.length?S.length+' siswa · rata-rata '+(p.reduce((a,b)=>a+b,0)/p.length).toFixed(1)+' · tertinggi '+Math.max(...p).toFixed(1)+' · terendah '+Math.min(...p).toFixed(1):'';
+  if(cur>=0&&S[cur]){$('pn').textContent=nm(S[cur],cur);$('pnc').src=nameImg(S[cur]);if(document.activeElement!==$('pni'))$('pni').value=S[cur].name}
+}
+$('tb').addEventListener('change',e=>{
+  const t=e.target,i=+t.dataset.i,f=t.dataset.f;if(f===undefined)return;
+  if(f==='ans'){const nn=Math.min(60,+$('n').value||0);S[i].ans=t.value.toUpperCase().padEnd(nn,'-').slice(0,nn)+S[i].ans.slice(nn)}else S[i][f]=t.value;render();if(cur>=0)draw();
+});
+$('tb').addEventListener('click',e=>{const v=e.target.dataset.v;if(v!==undefined)show(+v)});
+
+function show(i,ns){
+  cur=i;const s=S[i];document.querySelectorAll('#tb tr').forEach((r,j)=>r.classList.toggle('cur',j===i));$('pvc').hidden=false;$('pn').textContent=nm(s,i);$('pnc').src=nameImg(s);$('pni').value=s.name;
+  $('pa').textContent='Kemiringan yang diluruskan: '+s.ang.toFixed(2)+'° · Keyakinan deteksi tabel: '+Math.round((s.conf||0)*100)+'%';
+  $('rt').value=s.rot||0;$('rv').textContent=(s.rot||0).toFixed(1);
+  fill();draw();$('pi').textContent=(i+1)+' / '+S.length;if(!ns)$('pvc').scrollIntoView({behavior:'smooth'});
+}
+function fill(){const s=S[cur];$('gl').value=Math.round(s.V[0]);$('gt').value=Math.round(s.H[0]);$('gr').value=Math.round(s.V[36]);$('gb').value=Math.round(s.H[11])}
+function draw(){
+  const s=S[cur],cv=$('pv'),x=cv.getContext('2d');cv.width=s.w;cv.height=s.h;
+  const im=x.createImageData(s.w,s.h),d=im.data;
+  for(let i=0;i<s.g.length;i++){const v=s.g[i];d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
+  x.putImageData(im,0,0);
+  const {V,H}=s,k=keyArr(),n=Math.min(60,+$('n').value||0);
+  const ra=(s.rot||0)*Math.PI/180,cx=(V[0]+V[36])/2,cy=(H[0]+H[11])/2;
+  x.save();x.translate(cx,cy);x.rotate(ra);x.translate(-cx,-cy);
+  x.strokeStyle='rgba(235,150,0,.7)';x.lineWidth=1;x.beginPath();
+  H.forEach(y=>{x.moveTo(V[0],y);x.lineTo(V[36],y)});V.forEach(v=>{x.moveTo(v,H[0]);x.lineTo(v,H[11])});x.stroke();
+  x.lineWidth=3;
+  for(let q=0;q<n;q++){
+    const b=(q/10)|0,r=q%10,a=s.ans[q],kk=k[q],y0=H[r+1],hh=H[r+2]-y0;
+    const cell=o=>{const c=b*6+1+o;return [V[c],y0,V[c+1]-V[c],hh]};
+    if((!a||a==='-'||a==='*')&&!(s.cf&&s.cf[q])){x.save();x.strokeStyle='#e6b800';x.lineWidth=2;x.setLineDash([6,4]);x.strokeRect(V[b*6+1]+1,y0+1,V[b*6+6]-V[b*6+1]-2,hh-2);x.restore()}
+    (s.can&&s.can[q]||[]).forEach(i=>{x.fillStyle='rgba(130,130,130,.55)';x.fillRect(...cell(i))});if(a&&'ABCDE'.includes(a)){x.fillStyle=a===kk?'rgba(31,160,80,.45)':'rgba(220,50,40,.45)';x.fillRect(...cell('ABCDE'.indexOf(a)))}
+    if(kk&&a!==kk){x.strokeStyle='#2a6ff0';const [a1,b1,c1,d1]=cell('ABCDE'.indexOf(kk));x.strokeRect(a1+2,b1+2,c1-4,d1-4)}
+  }
+  x.strokeStyle='rgba(235,150,0,.95)';x.lineWidth=3;x.strokeRect(V[0],H[0],V[36]-V[0],H[11]-H[0]);
+  x.fillStyle='#eb9600';const hs=Math.max(6,s.w/150),mx=(V[0]+V[36])/2,my=(H[0]+H[11])/2;
+  [[V[0],H[0]],[V[36],H[0]],[V[0],H[11]],[V[36],H[11]],[mx,H[0]],[mx,H[11]],[V[0],my],[V[36],my]].forEach(([p,q])=>x.fillRect(p-hs,q-hs,hs*2,hs*2));
+  x.restore();
+  unList();
+}
+// daftar jawaban yang belum terdeteksi (bisa diedit di samping pratinjau)
+let UN_OPEN=false;
+function unList(){
+  const s=S[cur],k=Math.min(60,+$('n').value||0),key=keyArr(),box=$('un'),old=box.scrollTop;
+  s.cf=s.cf||{};
+  const L=[];for(let q=0;q<k;q++){const a=s.ans[q]||'-';if((a==='-'||a==='*')&&!s.cf[q])L.push(q)}
+  const btn='<button class="p" data-t="1" style="width:100%;margin-bottom:8px">'+(UN_OPEN?'Tutup terbaca':'Buka terbaca')+' ('+k+' soal)</button>';
+  const letters=(q,a,kk)=>[...'ABCDE'].map(c=>`<button data-q="${q}" data-c="${c}" class="${c===a?'sel':''} ${c===kk?'kb':''}">${c}</button>`).join('');
+  let h;
+  if(UN_OPEN){
+    h='<h3>Terbaca (1–'+k+')</h3><p class="s">Jawaban sudah terisi. Klik huruf lain untuk mengganti, ✕ jika memang kosong. Garis biru = kunci. Baris kuning = belum terdeteksi ('+L.length+').</p>'+
+      Array.from({length:k},(_,q)=>{
+        const a=s.ans[q]||'-',kk=key[q],empty=(a==='-'||a==='*'),und=empty&&!s.cf[q];
+        const cls=empty?'':(kk?(a===kk?'ok':'bad'):'');
+        return `<div class="ur${und?' und':''}"><b class="${cls}">${q+1}</b><span class="s">${a==='*'?'ragu':(a==='-'?'kosong':'')}</span>${letters(q,a,kk)}<button data-q="${q}" data-c="0" class="${a==='-'&&s.cf[q]?'sel':''}" title="Memang kosong">✕</button></div>`;
+      }).join('');
+  }else{
+    h='<h3>Belum terdeteksi ('+L.length+')</h3>'+(L.length?'<p class="s">Klik huruf untuk mengisi, ✕ jika memang kosong.</p>':'<p class="s">Semua soal sudah terbaca.</p>')+L.map(q=>{const a=s.ans[q]||'-';return `<div class="ur"><b>${q+1}</b><span class="s">${a==='*'?'ragu':'kosong'}</span>${letters(q,a,key[q]).replace(/ kb"/g,'"')}<button data-q="${q}" data-c="0" title="Memang kosong">✕</button></div>`}).join('');
+  }
+  box.innerHTML=btn+h;
+  box.scrollTop=old;
+}
+$('un').addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b||cur<0)return;
+  if(b.dataset.t){UN_OPEN=!UN_OPEN;unList();return}
+  const s=S[cur],q=+b.dataset.q,c=b.dataset.c,P=s.ans.padEnd(60,'-');
+  if(c==='0'){s.cf=s.cf||{};s.cf[q]=1;s.ans=P.slice(0,q)+'-'+P.slice(q+1)}else s.ans=P.slice(0,q)+c+P.slice(q+1);
+  render();draw();if(TAB===3)autosave();
+});
+// seret tabel: di dalam = geser, tepi/sudut = ubah ukuran
+const cvp=$('pv');let drag=null;
+const cpos=e=>{const r=cvp.getBoundingClientRect();return [(e.clientX-r.left)*cvp.width/r.width,(e.clientY-r.top)*cvp.height/r.height]};
+function unrot(o,x,y){const a=-(o.rot||0)*Math.PI/180,cx=(o.V[0]+o.V[36])/2,cy=(o.H[0]+o.H[11])/2,dx=x-cx,dy=y-cy,c=Math.cos(a),n=Math.sin(a);return [cx+dx*c-dy*n,cy+dx*n+dy*c]}
+function hit(s,p){
+  const r=cvp.getBoundingClientRect(),t=Math.max(10,14*cvp.width/r.width),[x,y]=unrot(s,p[0],p[1]),L=s.V[0],R=s.V[36],T=s.H[0],B=s.H[11];
+  if(x<L-t||x>R+t||y<T-t||y>B+t)return '';
+  let m='';
+  if(Math.abs(y-T)<=t)m+='t';else if(Math.abs(y-B)<=t)m+='b';
+  if(Math.abs(x-L)<=t)m+='l';else if(Math.abs(x-R)<=t)m+='r';
+  return m||'m';
+}
+const CUR={t:'ns-resize',b:'ns-resize',l:'ew-resize',r:'ew-resize',tl:'nwse-resize',br:'nwse-resize',tr:'nesw-resize',bl:'nesw-resize',m:'move','':'default'};
+cvp.addEventListener('pointerdown',e=>{
+  if(cur<0)return;const s=S[cur],p=cpos(e),m=hit(s,p);if(!m)return;
+  drag={m,p,V:s.V.slice(),H:s.H.slice(),u:unrot(s,p[0],p[1])};
+  cvp.setPointerCapture(e.pointerId);e.preventDefault();
+});
+cvp.addEventListener('pointermove',e=>{
+  if(cur<0)return;const s=S[cur],p=cpos(e);
+  if(!drag){cvp.style.cursor=CUR[hit(s,p)];return}
+  const d=drag,m=d.m;
+  if(m==='m'){const dx=p[0]-d.p[0],dy=p[1]-d.p[1];s.V=d.V.map(v=>v+dx);s.H=d.H.map(v=>v+dy)}
+  else{
+    const u=unrot({V:d.V,H:d.H,rot:s.rot},p[0],p[1]),dx=u[0]-d.u[0],dy=u[1]-d.u[1];
+    let L=d.V[0],R=d.V[36],T=d.H[0],B=d.H[11];
+    if(m.includes('l'))L+=dx;if(m.includes('r'))R+=dx;if(m.includes('t'))T+=dy;if(m.includes('b'))B+=dy;
+    if(R-L<100||B-T<50)return;
+    s.V=Array.from({length:37},(_,i)=>L+(R-L)*i/36);s.H=Array.from({length:12},(_,i)=>T+(B-T)*i/11);
+  }
+  if(!d.raf)d.raf=requestAnimationFrame(()=>{d.raf=0;read(s);fill();draw()});
+});
+const endDrag=()=>{if(!drag)return;drag=null;if(cur>=0){read(S[cur]);fill();render();draw()}};
+cvp.addEventListener('pointerup',endDrag);cvp.addEventListener('pointercancel',endDrag);
+$('ap').onclick=()=>{
+  const s=S[cur],L=+$('gl').value,T=+$('gt').value,R=+$('gr').value,B=+$('gb').value;
+  s.V=Array.from({length:37},(_,i)=>L+(R-L)*i/36);s.H=Array.from({length:12},(_,i)=>T+(B-T)*i/11);
+  read(s);render();draw();
+};
+$('rd').onclick=()=>{const s=S[cur];s.rot=0;$('rt').value=0;$('rv').textContent='0.0';detect(s);read(s);fill();render();draw()};
+$('rt').oninput=()=>{const s=S[cur];s.rot=+$('rt').value;$('rv').textContent=s.rot.toFixed(1);read(s);render();draw()};
+$('mk').onclick=()=>{$('key').value=S[cur].ans.slice(0,Math.min(60,+$('n').value||60)).replace(/[^A-E]/g,'-');render();draw()};
+$('an').onclick=()=>{applyNames();render()};
+const go=async d=>{if(cur<0||!S.length)return;let i=cur+d;while(i>=0&&i<S.length&&!S[i].g&&!S[i].path)i+=d;if(i<0||i>=S.length)return;try{await ensure(S[i])}catch(e){return}show(i,true)};
+$('bp').onclick=()=>go(-1);$('bn').onclick=()=>go(1);
+document.addEventListener('keydown',e=>{if(/INPUT|TEXTAREA/.test(e.target.tagName))return;if(e.key==='ArrowLeft')go(-1);else if(e.key==='ArrowRight')go(1)});
+$('f').onchange=e=>add([...e.target.files]);
+['key','n'].forEach(id=>$(id).addEventListener('input',()=>{render();if(cur>=0)draw()}));
+$('thr').onchange=()=>{S.forEach(s=>{if(s.V)read(s)});render();if(cur>=0)draw()};
+$('pni').addEventListener('input',e=>{
+  if(cur<0)return;S[cur].name=e.target.value;
+  const t=document.querySelector('#tb input[data-i="'+cur+'"][data-f="name"]');if(t)t.value=e.target.value;
+  $('pn').textContent=nm(S[cur],cur);
+});
+$('pni').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();go(1);$('pni').focus()}});
+
+// baca nama otomatis (Tesseract.js, dimuat saat dibutuhkan; perlu internet)
+const loadScript=src=>new Promise((ok,no)=>{const e=document.createElement('script');e.src=src;e.onload=ok;e.onerror=()=>no(new Error('Pustaka OCR gagal dimuat (perlu internet)'));document.head.appendChild(e)});
+const normN=t=>String(t).toUpperCase().replace(/[^A-Z ]/g,' ').replace(/\s+/g,' ').trim();
+function lev(a,b){const m=a.length,n=b.length;let p=Array.from({length:n+1},(_,j)=>j);for(let i=1;i<=m;i++){const c=[i];for(let j=1;j<=n;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[n]}
+function matchRoster(t,roster){
+  const a=normN(t);let best=null,bs=0;
+  for(const r of roster){const b=normN(r),sim=1-lev(a,b)/Math.max(a.length,b.length,1);if(sim>bs){bs=sim;best=r}}
+  return bs>=.5?best:null;
+}
+const title=t=>t.toLowerCase().replace(/\b[a-z]/g,c=>c.toUpperCase());
+$('ocr').onclick=async()=>{
+  if(!S.length)return;const o=$('ocs'),btn=$('ocr');let w=null,n=0;btn.disabled=true;
+  try{
+    o.textContent='Memuat OCR...';
+    if(!window.Tesseract)await loadScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js');
+    w=await Tesseract.createWorker('eng');
+    try{await w.setParameters({tessedit_pageseg_mode:'7'})}catch(e){}
+    const roster=$('names').value.split('\n').map(x=>x.trim()).filter(Boolean);
+    for(let i=0;i<S.length;i++){
+      const s=S[i];if(s.name)continue;
+      o.textContent='Membaca nama '+(i+1)+' / '+S.length+'...';
+      const {data}=await w.recognize(nameCrop(s,.19,.56,1.5));
+      const raw=normN(data.text||'');if(raw.length<2)continue;
+      s.name=(roster.length&&matchRoster(raw,roster))||title(raw);n++;
+      if(i%3===0){render()}
+    }
+    render();o.textContent=n+' nama terisi. Periksa semuanya dengan gambar nama di atas kolom.';
+  }catch(err){o.textContent='Gagal: '+err.message}
+  finally{btn.disabled=false;if(w)try{await w.terminate()}catch(e){}}
+};
+
+// ===== Supabase: kunci, hasil, PDF =====
+const SB_URL='https://mzmbdqodoycauatcdgre.supabase.co',SB_KEY='sb_publishable_Q2mh3YnvsB2A9VlkhVcdkQ_0dYxGGND',BUCKET='lembar-jawab';
+let sb=null,KEYS=[],curKid=null,savedSesi=null,RIW={};
+try{if(window.supabase)sb=supabase.createClient(SB_URL,SB_KEY)}catch(e){}
+const kst=m=>{$('kst').textContent=m},sst=m=>{$('sst').textContent=m},rst=m=>{$('rst').textContent=m};
+async function chk(q){const {data,error}=await q;if(error)throw new Error(error.message);return data}
+const safeName=n=>n.replace(/[^A-Za-z0-9._-]+/g,'_');
+const tgl=d=>new Date(d).toLocaleString('id-ID',{day:'2-digit',month:'short',year:'numeric',hour:'2-digit',minute:'2-digit'});
+
+async function loadKeys(sel){
+  if(!sb){kst('Supabase belum termuat (periksa internet / buka file ini dari web atau komputer, bukan pratinjau Claude).');return}
+  try{
+    KEYS=await chk(sb.from('koreksi_kunci').select('*').order('nama'));
+    $('ksel').innerHTML='<option value="">— pilih kunci —</option>'+KEYS.map(k=>`<option value="${esc(k.id)}">${esc(k.nama)} (${k.jumlah_soal} soal)</option>`).join('');
+    if(sel)$('ksel').value=sel;
+    if(!sel)kst(KEYS.length?KEYS.length+' kunci tersimpan.':'Belum ada kunci tersimpan. Isi nama + kunci, lalu Simpan kunci.');
+  }catch(e){kst('Gagal memuat kunci: '+e.message+' (sudah menjalankan migrasi_koreksi.sql?)')}
+}
+function afterKeyChange(){render();if(cur>=0)draw()}
+$('ksel').onchange=()=>{
+  const k=KEYS.find(x=>x.id===$('ksel').value);
+  if(!k){curKid=null;return}
+  curKid=k.id;$('kname').value=k.nama;$('key').value=k.kunci;$('n').value=k.jumlah_soal;kst('Kunci "'+k.nama+'" dipakai.');afterKeyChange();
+};
+$('knew').onclick=()=>{curKid=null;$('ksel').value='';$('kname').value='';$('key').value='';kst('Isi nama kunci dan jawabannya, lalu Simpan kunci.');$('kname').focus();afterKeyChange()};
+$('ksave').onclick=async()=>{
+  const nama=$('kname').value.trim(),kunci=keyArr().join(''),n=Math.min(60,+$('n').value||0);
+  if(!sb)return kst('Supabase belum termuat.');
+  if(!nama)return kst('Isi nama kunci dulu.');
+  if(!kunci)return kst('Kunci jawaban masih kosong.');
+  if(kunci.length<n)return kst('Kunci baru '+kunci.length+' huruf, kurang dari jumlah soal ('+n+').');
+  $('ksave').disabled=true;
+  try{
+    const ex=KEYS.find(k=>k.nama.toLowerCase()===nama.toLowerCase());let id;
+    if(ex){
+      if(!confirm('Kunci "'+ex.nama+'" sudah ada. Timpa dengan yang ini?'))return;
+      await chk(sb.from('koreksi_kunci').update({nama,kunci,jumlah_soal:n,updated_at:new Date().toISOString()}).eq('id',ex.id));id=ex.id;
+    }else{
+      id=(await chk(sb.from('koreksi_kunci').insert({nama,kunci,jumlah_soal:n}).select().single())).id;
+    }
+    curKid=id;await loadKeys(id);kst('Kunci "'+nama+'" tersimpan.');
+  }catch(e){kst('Gagal menyimpan: '+e.message)}
+  finally{$('ksave').disabled=false}
+};
+$('kdel').onclick=async()=>{
+  if(!curKid||!sb)return kst('Pilih kunci yang mau dihapus.');
+  const k=KEYS.find(x=>x.id===curKid);if(!k||!confirm('Hapus kunci "'+k.nama+'"? Hasil koreksi yang sudah tersimpan tidak ikut terhapus.'))return;
+  try{await chk(sb.from('koreksi_kunci').delete().eq('id',curKid));curKid=null;$('kname').value='';await loadKeys();kst('Kunci dihapus.')}
+  catch(e){kst('Gagal menghapus: '+e.message)}
+};
+
+$('ssave').onclick=async()=>{
+  if(!S.length)return sst('Belum ada lembar yang dikoreksi.');
+  if(!sb)return sst('Supabase belum termuat.');
+  const btn=$('ssave');btn.disabled=true;
+  try{
+    const n=Math.min(60,+$('n').value||0),kn=$('kname').value.trim(),
+      judul=$('sjudul').value.trim()||((kn||'Tanpa kunci')+' – '+new Date().toLocaleDateString('id-ID'));
+    const upd=!!savedSesi&&confirm('Hasil ini sudah pernah disimpan sebagai "'+savedSesi.judul+'".\nOK = perbarui yang itu, Batal = simpan sebagai data baru.');
+    const sesi={judul,kunci_id:curKid,kunci_nama:kn||null,kunci:keyArr().join(''),jumlah_soal:n};
+    let sid;
+    sst('Menyimpan data...');
+    if(upd){
+      sid=savedSesi.id;
+      await chk(sb.from('koreksi_sesi').update(sesi).eq('id',sid));
+      await chk(sb.from('koreksi_hasil').delete().eq('sesi_id',sid));
+      const old=await chk(sb.storage.from(BUCKET).list(sid));
+      if(old&&old.length)await chk(sb.storage.from(BUCKET).remove(old.map(f=>sid+'/'+f.name)));
+    }else{
+      sid=(await chk(sb.from('koreksi_sesi').insert(sesi).select().single())).id;
+    }
+    const up=new Map();
+    for(const s of S){
+      if(!s.file||up.has(s.file))continue;
+      const path=sid+'/'+String(up.size+1).padStart(2,'0')+'_'+safeName(s.file.name);
+      sst('Mengunggah PDF '+(up.size+1)+'...');
+      await chk(sb.storage.from(BUCKET).upload(path,s.file,{upsert:true,contentType:s.file.type||'application/octet-stream'}));
+      up.set(s.file,path);
+    }
+    const rows=S.map((s,i)=>{const r=score(s);return {sesi_id:sid,urut:i+1,nama:s.name||null,jawaban:s.ans.slice(0,n),benar:r.ok,salah:r.sl,kosong:r.ko,nilai:+r.pg.toFixed(2),pdf_path:s.file?up.get(s.file):null,pdf_hal:s.pg||null}});
+    sst('Menyimpan hasil...');
+    await chk(sb.from('koreksi_hasil').insert(rows));
+    let xm=' Excel tersimpan.';
+    try{
+      if(!window.ExcelJS)throw new Error('pustaka Excel belum termuat');
+      sst('Menyimpan Excel...');
+      const buf=await buildXlsx(S.map((x,i)=>({name:nm(x,i),ans:x.ans.slice(0,n)})),keyArr(),n),xp=sid+'/rekap_nilai.xlsx';
+      await chk(sb.storage.from(BUCKET).upload(xp,new Blob([buf],{type:XLSX_MIME}),{upsert:true,contentType:XLSX_MIME}));
+      await chk(sb.from('koreksi_sesi').update({excel_path:xp}).eq('id',sid));
+    }catch(e){xm=' Excel gagal disimpan: '+e.message+(/excel_path/.test(e.message)?' (jalankan migrasi_koreksi_excel.sql)':'')}
+    savedSesi={id:sid,judul};
+    sst('Tersimpan: "'+judul+'" ('+rows.length+' lembar, '+up.size+' file PDF).'+xm);
+  }catch(e){sst('Gagal menyimpan: '+e.message)}
+  finally{btn.disabled=false}
+};
+
+// ===== Riwayat =====
+async function loadRiwayat(){
+  if(!sb)return rst('Supabase belum termuat.');
+  rst('Memuat...');
+  try{
+    const L=await chk(sb.from('koreksi_sesi').select('id,judul,kunci_nama,kunci,jumlah_soal,excel_path,created_at,koreksi_hasil(count)').order('created_at',{ascending:false}).limit(50));
+    RIW={};L.forEach(r=>{RIW[r.id]=r});
+    $('rl').innerHTML=L.length?L.map(r=>`<div class="ri" data-id="${esc(r.id)}"><b>${esc(r.judul)}</b><div class="s" style="margin:2px 0 6px">${esc(r.kunci_nama||'tanpa kunci')} · ${r.jumlah_soal} soal · ${tgl(r.created_at)} · ${(r.koreksi_hasil&&r.koreksi_hasil[0]?r.koreksi_hasil[0].count:0)} lembar</div><button data-a="lihat">Lihat</button> <button data-a="xls">Unduh Excel</button> <button data-a="hapus">Hapus</button><div class="rd"></div></div>`).join(''):'<p class="s">Belum ada hasil tersimpan.</p>';
+    rst(L.length+' penyimpanan.');
+  }catch(e){rst('Gagal memuat: '+e.message+(/excel_path/.test(e.message)?' — jalankan migrasi_koreksi_excel.sql':''))}
+}
+$('rld').onclick=loadRiwayat;
+$('rl').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b||!sb)return;
+  const box=b.closest('.ri'),id=box.dataset.id,rd=box.querySelector('.rd');
+  try{
+    if(b.dataset.a==='lihat'){
+      if(rd.innerHTML){rd.innerHTML='';return}
+      const H=await chk(sb.from('koreksi_hasil').select('*').eq('sesi_id',id).order('urut'));
+      const avg=H.length?H.reduce((a,x)=>a+Number(x.nilai||0),0)/H.length:0;
+      rd.innerHTML='<p class="s">'+H.length+' siswa · rata-rata '+avg.toFixed(1)+'</p><table><thead><tr><th>No</th><th>Nama</th><th>Benar</th><th>Salah</th><th>Kosong</th><th>Nilai</th><th>PDF</th></tr></thead><tbody>'+H.map(x=>`<tr><td>${x.urut}</td><td>${esc(x.nama||('Siswa '+x.urut))}</td><td>${x.benar}</td><td>${x.salah}</td><td>${x.kosong}</td><td><b>${Number(x.nilai).toFixed(1)}</b></td><td>${x.pdf_path?`<button data-a="pdf" data-p="${esc(x.pdf_path)}" data-h="${x.pdf_hal||1}">Buka hal ${x.pdf_hal||1}</button>`:''}</td></tr>`).join('')+'</tbody></table>';
+    }else if(b.dataset.a==='xls'){
+      const r=RIW[id],fn=safeName(r.judul||'hasil')+'.xlsx';
+      if(r.excel_path){
+        const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(r.excel_path,300,{download:fn});
+        if(error)throw new Error(error.message);
+        const a=document.createElement('a');a.href=data.signedUrl;a.download=fn;document.body.appendChild(a);a.click();a.remove();
+      }else{
+        if(!window.ExcelJS)throw new Error('Pustaka Excel belum termuat');
+        const H=await chk(sb.from('koreksi_hasil').select('*').eq('sesi_id',id).order('urut'));
+        const buf=await buildXlsx(H.map(x=>({name:x.nama||('Siswa '+x.urut),ans:x.jawaban||''})),(r.kunci||'').split(''),r.jumlah_soal);
+        await saveXlsx(buf,fn);
+      }
+      rst('Excel diunduh.');
+    }else if(b.dataset.a==='pdf'){
+      const w=window.open('','_blank');
+      const {data,error}=await sb.storage.from(BUCKET).createSignedUrl(b.dataset.p,600);
+      if(error){if(w)w.close();throw new Error(error.message)}
+      const u=data.signedUrl+'#page='+b.dataset.h;if(w)w.location=u;else location.href=u;
+    }else if(b.dataset.a==='hapus'){
+      if(!confirm('Hapus penyimpanan ini beserta PDF-nya?'))return;
+      const old=await chk(sb.storage.from(BUCKET).list(id));
+      if(old&&old.length)await chk(sb.storage.from(BUCKET).remove(old.map(f=>id+'/'+f.name)));
+      await chk(sb.from('koreksi_sesi').delete().eq('id',id));
+      if(savedSesi&&savedSesi.id===id)savedSesi=null;
+      box.remove();rst('Dihapus.');
+    }
+  }catch(err){rst('Gagal: '+err.message)}
+});
+loadKeys();
+
+let DL=null;
+try{if(window.claude&&claude.use)claude.use('downloads').then(d=>{DL=d}).catch(()=>{})}catch(e){}
+const XLSX_MIME='application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+async function buildXlsx(items,k,n){
+  const S=items,wb=new ExcelJS.Workbook(),th={style:'thin',color:{argb:'FF9CA3AF'}},bd={top:th,left:th,bottom:th,right:th};
+  const fl=(c,rgb)=>{c.fill={type:'pattern',pattern:'solid',fgColor:{argb:rgb}}};
+  const hd=c=>{c.font={bold:true,color:{argb:'FFFFFFFF'}};fl(c,'FF1F6F5C');c.alignment={horizontal:'center',vertical:'middle',wrapText:true};c.border=bd};
+  const body=(c,left)=>{c.border=bd;c.alignment={horizontal:left?'left':'center',vertical:'middle'}};
+  const R=S.map(x=>scoreWith(x.ans,k,n)),pg=R.map(r=>+r.pg.toFixed(1)),avg=pg.reduce((a,b)=>a+b,0)/pg.length;
+  const title=(ws,txt,span,sub)=>{ws.mergeCells(1,1,1,span);const c=ws.getCell(1,1);c.value=txt;c.font={bold:true,size:14};c.alignment={vertical:'middle'};ws.getRow(1).height=24;ws.mergeCells(2,1,2,span);const d=ws.getCell(2,1);d.value=sub;d.font={italic:true,color:{argb:'FF6B6A65'}}};
+  const sub='Jumlah soal PG: '+n+'  |  Jumlah siswa: '+S.length+'  |  Rata-rata: '+avg.toFixed(1)+'  |  Tertinggi: '+Math.max(...pg).toFixed(1)+'  |  Terendah: '+Math.min(...pg).toFixed(1);
+
+  // Sheet 1: rekap nilai
+  const w1=wb.addWorksheet('Rekap Nilai',{views:[{state:'frozen',ySplit:4}]});
+  title(w1,'REKAP NILAI PILIHAN GANDA (PSAS)',6,sub);
+  w1.columns=[{width:6},{width:36},{width:10},{width:10},{width:10},{width:12}];
+  w1.getRow(4).values=['No','Nama','Benar','Salah','Kosong','Nilai PG'];
+  w1.getRow(4).height=22;w1.getRow(4).eachCell(hd);
+  S.forEach((x,i)=>{
+    const r=w1.getRow(5+i);r.values=[i+1,x.name,R[i].ok,R[i].sl,R[i].ko,pg[i]];
+    r.eachCell((c,col)=>{body(c,col===2);if(i%2)fl(c,'FFF3F7F5')});
+    r.getCell(6).numFmt='0.0';r.getCell(6).font={bold:true};
+  });
+  const last=4+S.length,tr=w1.getRow(last+1);
+  tr.values=['','Rata-rata',{formula:'AVERAGE(C5:C'+last+')'},{formula:'AVERAGE(D5:D'+last+')'},{formula:'AVERAGE(E5:E'+last+')'},{formula:'AVERAGE(F5:F'+last+')',result:avg}];
+  tr.eachCell({includeEmpty:true},(c,col)=>{if(col>6)return;body(c,col===2);c.font={bold:true};fl(c,'FFDCEFE8')});
+  [3,4,5,6].forEach(col=>{tr.getCell(col).numFmt='0.0'});
+  w1.autoFilter={from:{row:4,column:1},to:{row:last,column:6}};
+  w1.pageSetup={orientation:'portrait',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
+
+  // Sheet 2: jawaban per soal
+  const nc=2+n+2,w2=wb.addWorksheet('Jawaban Siswa',{views:[{state:'frozen',xSplit:2,ySplit:5}]});
+  title(w2,'JAWABAN SISWA PER SOAL',nc,'Hijau = benar, merah = salah, kuning = kosong / ganda (-, *)');
+  w2.getColumn(1).width=6;w2.getColumn(2).width=32;
+  for(let q=0;q<n;q++)w2.getColumn(3+q).width=4.6;
+  w2.getColumn(3+n).width=8;w2.getColumn(4+n).width=10;
+  const h=['No','Nama'];for(let q=1;q<=n;q++)h.push(q);h.push('Benar','Nilai PG');
+  w2.getRow(4).values=h;w2.getRow(4).eachCell(hd);w2.getRow(4).height=20;
+  const kr=w2.getRow(5);kr.values=['','Kunci',...Array.from({length:n},(_,q)=>k[q]||'')];
+  kr.eachCell({includeEmpty:true},(c,col)=>{if(col>2+n)return;body(c,col===2);c.font={bold:true,color:{argb:'FF1E40AF'}};fl(c,'FFDBEAFE')});
+  S.forEach((x,i)=>{
+    const r=w2.getRow(6+i);r.values=[i+1,x.name,...Array.from({length:n},(_,q)=>x.ans[q]||'-'),R[i].ok,pg[i]];
+    r.eachCell((c,col)=>{
+      body(c,col===2);
+      if(col>=3&&col<3+n){const a=x.ans[col-3]||'-';if(a===k[col-3])fl(c,'FFBBF7D0');else if(a==='-'||a==='*')fl(c,'FFFEF3C7');else fl(c,'FFFECACA')}
+    });
+    r.getCell(4+n).numFmt='0.0';r.getCell(4+n).font={bold:true};
+  });
+  w2.pageSetup={orientation:'landscape',fitToPage:true,fitToWidth:1,fitToHeight:0,paperSize:9};
+
+  // Sheet 3: analisis soal
+  const w3=wb.addWorksheet('Analisis Soal',{views:[{state:'frozen',ySplit:4}]});
+  title(w3,'ANALISIS BUTIR SOAL',10,sub);
+  w3.columns=[{width:8},{width:8},{width:10},{width:11},{width:7},{width:7},{width:7},{width:7},{width:7},{width:14}];
+  w3.getRow(4).values=['Soal','Kunci','Jml Benar','% Benar','A','B','C','D','E','Kosong/Ganda'];
+  w3.getRow(4).height=22;w3.getRow(4).eachCell(hd);
+  for(let q=0;q<n;q++){
+    const cnt={A:0,B:0,C:0,D:0,E:0,x:0};let ok=0;
+    S.forEach(x=>{const a=x.ans[q]||'-';if(a===k[q])ok++;if('ABCDE'.includes(a))cnt[a]++;else cnt.x++});
+    const r=w3.getRow(5+q);r.values=[q+1,k[q]||'',ok,S.length?ok/S.length:0,cnt.A,cnt.B,cnt.C,cnt.D,cnt.E,cnt.x];
+    r.eachCell((c,col)=>{body(c,false);if(q%2)fl(c,'FFF3F7F5')});
+    r.getCell(4).numFmt='0%';
+  }
+  const buf=await wb.xlsx.writeBuffer();return buf;
+}
+async function saveXlsx(buf,filename){
+  if(!DL)try{DL=await claude.use('downloads')}catch(e){}
+  if(DL){await DL.save({filename,data:buf});return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([buf],{type:XLSX_MIME}));a.download=filename;document.body.appendChild(a);a.click();a.remove();
+}
+$('csv').onclick=async()=>{
+  const st=$('st');
+  if(!S.length)return;
+  if(!window.ExcelJS){st.textContent='Pustaka Excel gagal dimuat. Periksa koneksi lalu muat ulang halaman.';return}
+  try{
+    const n=Math.min(60,+$('n').value||0);
+    const buf=await buildXlsx(S.map((x,i)=>({name:nm(x,i),ans:x.ans.slice(0,n)})),keyArr(),n);
+    await saveXlsx(buf,'nilai-psas.xlsx');st.textContent='File Excel siap disimpan.';
+  }catch(e){if(!e||e.code!=='declined')st.textContent='Gagal menyimpan Excel: '+((e&&(e.message||e.code))||'tidak diketahui')}
+};
+
+// ===== Tab & mode Manual (foto per siswa) =====
+const SU=S,SM=[];let TAB=1,CLS=[],curK=null,camI=-1;
+const mst=m=>{$('mst').textContent=m};
+const renderU=render;
+render=()=>{TAB===3?renderM():renderU()};
+const _read=read;
+read=function(s){_read(s);if(TAB===3&&s===S[cur])autosave()};
+function setTab(t){
+  TAB=t;S=t===3?SM:SU;cur=-1;$('pvc').hidden=true;
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',+b.dataset.t===t));
+  [1,2,3].forEach(i=>$('t'+i).hidden=i!==t);$('rwy').hidden=t!==2;$('pnw').hidden=t===3;
+  render();
+  if(t===3){if(!sb)mst('Supabase belum termuat (periksa internet / buka file ini dari web atau komputer).');else if(!CLS.length)loadKelas().catch(e=>mst('Gagal memuat kelas: '+e.message+' (sudah menjalankan migrasi_koreksi_manual.sql?)'))}
+}
+document.querySelector('.tabs').onclick=e=>{const b=e.target.closest('button');if(b)setTab(+b.dataset.t)};
+
+async function loadKelas(sel){
+  CLS=await chk(sb.from('koreksi_kelas').select('*').order('nama'));
+  $('kl').innerHTML='<option value="">— pilih kelas —</option>'+CLS.map(k=>`<option value="${esc(k.id)}">${esc(k.nama)}</option>`).join('');
+  if(sel)$('kl').value=sel;else mst(CLS.length?CLS.length+' kelas tersimpan.':'Belum ada kelas. Klik + Kelas baru.');
+}
+async function pilihKelas(id){
+  curK=id||null;SM.length=0;cur=-1;$('pvc').hidden=true;
+  if(curK){
+    const R=await chk(sb.from('koreksi_siswa').select('*').eq('kelas_id',curK).order('urut')),U={},pt=R.filter(r=>r.foto_path).map(r=>r.foto_path);
+    if(pt.length)(await chk(sb.storage.from(BUCKET).createSignedUrls(pt,3600))).forEach(x=>{if(x.signedUrl)U[x.path]=x.signedUrl});
+    R.forEach(r=>SM.push({id:r.id,name:r.nama,ans:r.jawaban||'',path:r.foto_path,th:U[r.foto_path]||''}));
+    mst(R.length+' siswa dimuat.');
+  }
+  renderM();
+}
+$('kl').onchange=()=>pilihKelas($('kl').value).catch(e=>mst('Gagal memuat siswa: '+e.message));
+$('kladd').onclick=async()=>{
+  const nama=(prompt('Nama kelas:')||'').trim();if(!nama||!sb)return;
+  try{const r=await chk(sb.from('koreksi_kelas').insert({nama}).select().single());await loadKelas(r.id);await pilihKelas(r.id);mst('Kelas "'+nama+'" dibuat. Isi daftar nama lalu Simpan.')}
+  catch(e){mst('Gagal: '+e.message+' (sudah menjalankan migrasi_koreksi_manual.sql?)')}
+};
+$('kldel').onclick=async()=>{
+  const k=CLS.find(x=>x.id===curK);if(!k||!confirm('Hapus kelas "'+k.nama+'" beserta semua nama dan fotonya?'))return;
+  try{const p=SM.map(s=>s.path).filter(Boolean);if(p.length)await chk(sb.storage.from(BUCKET).remove(p));
+    await chk(sb.from('koreksi_kelas').delete().eq('id',k.id));await loadKelas();await pilihKelas(null);mst('Kelas dihapus.')}
+  catch(e){mst('Gagal menghapus: '+e.message)}
+};
+$('mnsave').onclick=async()=>{
+  if(!curK)return mst('Pilih atau tambah kelas dulu.');
+  const L=$('mnames').value.split('\n').map(x=>x.trim()).filter(Boolean),have=new Set(SM.map(s=>s.name.toLowerCase())),
+    nw=L.filter((x,i)=>!have.has(x.toLowerCase())&&L.findIndex(y=>y.toLowerCase()===x.toLowerCase())===i);
+  if(!nw.length)return mst('Tidak ada nama baru.');
+  try{
+    const R=await chk(sb.from('koreksi_siswa').insert(nw.map((nama,i)=>({kelas_id:curK,nama,urut:SM.length+i+1}))).select());
+    R.sort((a,b)=>a.urut-b.urut).forEach(r=>SM.push({id:r.id,name:r.nama,ans:'',path:null,th:''}));
+    $('mnames').value='';renderM();mst(nw.length+' nama disimpan.');
+  }catch(e){mst('Gagal menyimpan: '+e.message)}
+};
+function renderM(){
+  const n=Math.min(60,+$('n').value||0),k=keyArr();
+  $('mres').hidden=$('mbox').hidden=!curK;
+  $('mtb').innerHTML=SM.map((s,i)=>{const has=!!s.ans,r=scoreWith(s.ans||'',k,n);
+    return `<tr${i===cur?' class="cur"':''}><td>${i+1}</td><td>${esc(s.name)}</td><td>${s.th?`<img class="nc" style="max-width:110px" src="${esc(s.th)}" alt="">`:''}</td>
+    <td><input class="mono" data-i="${i}" value="${esc((s.ans||'').slice(0,n))}" maxlength="${n}" placeholder="belum difoto"></td>
+    <td class="ok">${has?r.ok:''}</td><td class="bad">${has?r.sl:''}</td><td>${has?r.ko:''}</td><td><b>${has?r.pg.toFixed(1):''}</b></td>
+    <td style="white-space:nowrap"><button class="p" data-c="${i}">Foto</button> <button data-v="${i}"${s.path||s.g?'':' disabled'}>Lihat</button> <button data-x="${i}" title="Hapus siswa">✕</button></td></tr>`}).join('');
+  const d=SM.filter(s=>s.ans),p=d.map(s=>scoreWith(s.ans,k,n).pg);
+  $('msum').textContent=SM.length?SM.length+' siswa · '+d.length+' sudah difoto'+(p.length?' · rata-rata '+(p.reduce((a,b)=>a+b,0)/p.length).toFixed(1):''):'Belum ada nama. Isi daftar nama lalu Simpan.';
+}
+// foto: potong area tabel, jadikan abu-abu, kecilkan sampai <= 30 KB
+function packPhoto(s){
+  const W=s.V[36]-s.V[0],x0=Math.max(0,Math.round(s.V[0]-.02*W)),x1=Math.min(s.w,Math.round(s.V[36]+.02*W)),y0=Math.max(0,Math.round(s.H[0]-.14*W)),y1=Math.min(s.h,Math.round(s.H[11]+.02*W)),cw=x1-x0,ch=y1-y0;
+  const t=document.createElement('canvas');t.width=cw;t.height=ch;const tx=t.getContext('2d'),im=tx.createImageData(cw,ch),d=im.data,k=240/Math.max(60,s.bg);
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const v=Math.min(255,s.g[(y0+y)*s.w+x0+x]*k)|0,i=(y*cw+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  tx.putImageData(im,0,0);
+  const c=document.createElement('canvas'),cx=c.getContext('2d');let u='';
+  for(const q of [.6,.5,.42,.34,.26])for(const w of [1000,880,760,660,560,480,400,340]){
+    const sc=Math.min(1,w/cw);c.width=Math.max(1,Math.round(cw*sc));c.height=Math.max(1,Math.round(ch*sc));
+    cx.fillStyle='#fff';cx.fillRect(0,0,c.width,c.height);cx.imageSmoothingQuality='high';cx.drawImage(t,0,0,c.width,c.height);
+    u=c.toDataURL('image/jpeg',q);if((u.length-23)*.75<=30000){t.width=0;return u}
+  }
+  t.width=0;return u;
+}
+async function saveSiswa(s){
+  if(!sb||!s.id)return;
+  const row={jawaban:s.ans||null,updated_at:new Date().toISOString()};
+  if(s.dataUrl){
+    const p='manual/'+s.id+'.jpg',blob=await (await fetch(s.dataUrl)).blob();
+    await chk(sb.storage.from(BUCKET).upload(p,blob,{upsert:true,contentType:'image/jpeg'}));
+    row.foto_path=p;s.path=p;s.dataUrl=null;
+  }
+  await chk(sb.from('koreksi_siswa').update(row).eq('id',s.id));
+}
+function autosave(){clearTimeout(autosave.t);autosave.t=setTimeout(()=>{const s=S[cur];if(TAB===3&&s)saveSiswa(s).catch(e=>mst('Gagal menyimpan: '+e.message))},800)}
+// muat ulang foto tersimpan agar bisa dilihat dengan overlay (jawaban tersimpan tetap dipakai)
+async function ensure(s){
+  if(s.g||!s.path)return;
+  const bm=await createImageBitmap(await chk(sb.storage.from(BUCKET).download(s.path))),c=document.createElement('canvas'),keep=s.ans;
+  c.width=TW;c.height=Math.round(bm.height*TW/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+  Object.assign(s,prep(c));s.rot=0;detect(s);read(s);if(keep)s.ans=keep;
+}
+$('mtb').addEventListener('click',async e=>{
+  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.c!==undefined){camI=+d.c;$('cam').value='';$('cam').click()}
+  else if(d.v!==undefined){const i=+d.v;try{mst('Membuka...');await ensure(SM[i]);mst('');cur=i;renderM();show(i)}catch(err){mst('Gagal membuka foto: '+err.message)}}
+  else if(d.x!==undefined){
+    const i=+d.x,s=SM[i];if(!confirm('Hapus '+s.name+' beserta fotonya?'))return;
+    try{if(s.path)await chk(sb.storage.from(BUCKET).remove([s.path]));await chk(sb.from('koreksi_siswa').delete().eq('id',s.id));SM.splice(i,1);cur=-1;$('pvc').hidden=true;renderM()}
+    catch(err){mst('Gagal menghapus: '+err.message)}
+  }
+});
+$('mtb').addEventListener('change',e=>{
+  const i=+e.target.dataset.i;if(isNaN(i))return;const s=SM[i],n=Math.min(60,+$('n').value||0);
+  s.ans=e.target.value.toUpperCase().padEnd(n,'-').slice(0,n)+(s.ans||'').slice(n);
+  renderM();if(cur>=0&&S[cur]&&S[cur].g)draw();
+  saveSiswa(s).catch(err=>mst('Gagal menyimpan: '+err.message));
+});
+$('cam').onchange=async e=>{
+  const f=e.target.files[0],i=camI;if(!f||i<0)return;const s=SM[i];
+  mst('Membaca lembar '+s.name+'...');
+  try{
+    const bm=await createImageBitmap(f),c=document.createElement('canvas');
+    c.width=TW;c.height=Math.round(bm.height*TW/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height);
+    Object.assign(s,prep(c));s.rot=0;s.cf=null;s.ncK=null;detect(s);read(s);
+    s.th=s.dataUrl=packPhoto(s);
+    mst('Menyimpan foto...');await saveSiswa(s);
+    mst(s.name+': tersimpan ('+Math.round((s.th.length-23)*.75/1024)+' KB). Cek hasil di pratinjau.');
+    cur=i;renderM();show(i);
+  }catch(err){mst('Gagal: '+err.message)}
+};
+$('mxl').onclick=async()=>{
+  const n=Math.min(60,+$('n').value||0),L=SM.filter(s=>s.ans);
+  if(!L.length)return mst('Belum ada lembar yang difoto.');
+  if(!window.ExcelJS)return mst('Pustaka Excel gagal dimuat. Periksa koneksi lalu muat ulang.');
+  try{const k=CLS.find(x=>x.id===curK);await saveXlsx(await buildXlsx(L.map(s=>({name:s.name,ans:s.ans.slice(0,n)})),keyArr(),n),safeName((k&&k.nama)||'kelas')+'-nilai.xlsx');mst('File Excel siap disimpan.')}
+  catch(e){if(!e||e.code!=='declined')mst('Gagal: '+((e&&e.message)||'tidak diketahui'))}
+};
+</script>
+</body>
+</html>
