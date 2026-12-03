@@ -107,7 +107,7 @@ canvas{touch-action:none;width:100%;height:auto;border:1px solid var(--bd);borde
 <textarea id="mnames" placeholder="Alifiana Sutan S&#10;Amanda Rizky Zakya"></textarea>
 <button class="p" id="mnsave" style="margin-top:6px">Simpan daftar nama</button>
 </div>
-<label style="display:flex;gap:6px;align-items:center;margin-top:10px;color:var(--tx);font-size:13px"><input type="checkbox" id="flat" checked> Ratakan &amp; cerahkan foto otomatis (seperti vFlat)</label>
+<label style="display:flex;gap:8px;align-items:center;margin-top:10px"><input type="checkbox" id="flat" checked style="width:auto;margin:0"> Ratakan foto otomatis (luruskan kertas, cerah &amp; kontras, seperti vFlat)</label>
 <p class="s" id="mst" style="margin-top:8px"></p>
 </div>
 <div class="card" id="mres" hidden>
@@ -282,8 +282,8 @@ const nm=(s,i)=>s.name||('Siswa '+(i+1));
 function nameCrop(s,a,b,sc){
   const W=s.V[36]-s.V[0],x0=Math.max(0,Math.round(s.V[0]+a*W)),x1=Math.min(s.w,Math.round(s.V[0]+b*W)),y0=Math.max(0,Math.round(s.H[0]-.125*W)),y1=Math.min(s.h,Math.round(s.H[0]-.072*W)),w=x1-x0,h=y1-y0,c=document.createElement('canvas');
   if(w<10||h<5){c.width=10;c.height=5;return c}
-  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d'),im=tx.createImageData(w,h),d=im.data,G=s.ge||s.g,k=s.ge?1:235/Math.max(60,s.bg);
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.min(255,G[(y0+y)*s.w+x0+x]*k)|0,i=(y*w+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  const t=document.createElement('canvas');t.width=w;t.height=h;const tx=t.getContext('2d'),im=tx.createImageData(w,h),d=im.data,k=235/Math.max(60,s.bg);
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const v=Math.min(255,s.g[(y0+y)*s.w+x0+x]*k)|0,i=(y*w+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
   tx.putImageData(im,0,0);
   c.width=Math.max(1,Math.round(w*sc));c.height=Math.max(1,Math.round(h*sc));
   const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(t,0,0,c.width,c.height);t.width=0;return c;
@@ -357,7 +357,7 @@ function fill(){const s=S[cur];$('gl').value=Math.round(s.V[0]);$('gt').value=Ma
 function draw(){
   const s=S[cur],cv=$('pv'),x=cv.getContext('2d');cv.width=s.w;cv.height=s.h;
   const im=x.createImageData(s.w,s.h),d=im.data;
-  const G=s.ge||s.g;for(let i=0;i<G.length;i++){const v=G[i];d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
+  for(let i=0;i<s.g.length;i++){const v=s.g[i];d[i*4]=d[i*4+1]=d[i*4+2]=v;d[i*4+3]=255}
   x.putImageData(im,0,0);
   const {V,H}=s,k=keyArr(),n=Math.min(60,+$('n').value||0);
   const ra=(s.rot||0)*Math.PI/180,cx=(V[0]+V[36])/2,cy=(H[0]+H[11])/2;
@@ -787,97 +787,11 @@ function renderM(){
   const d=SM.filter(s=>s.ans),p=d.map(s=>scoreWith(s.ans,k,n).pg);
   $('msum').textContent=SM.length?SM.length+' siswa · '+d.length+' sudah difoto'+(p.length?' · rata-rata '+(p.reduce((a,b)=>a+b,0)/p.length).toFixed(1):''):'Belum ada nama. Isi daftar nama lalu Simpan.';
 }
-// ===== Ratakan perspektif & cerahkan (mirip vFlat) =====
-// cari tepi kertas (area terang terbesar), luruskan 4 sudutnya jadi persegi panjang. Gagal/ragu -> gambar apa adanya.
-function flatten(c){
-  const W=c.width,H=c.height,sw=320,sc=sw/W,sh=Math.round(H*sc),n=sw*sh;
-  const t=document.createElement('canvas');t.width=sw;t.height=sh;
-  const tx=t.getContext('2d',{willReadFrequently:true});tx.drawImage(c,0,0,sw,sh);
-  const dd=tx.getImageData(0,0,sw,sh).data,g=new Uint8Array(n);t.width=0;
-  for(let i=0;i<n;i++)g[i]=(dd[i*4]*.3+dd[i*4+1]*.59+dd[i*4+2]*.11)|0;
-  const hh=new Uint32Array(256);for(let i=0;i<n;i++)hh[g[i]]++;
-  let sum=0;for(let i=0;i<256;i++)sum+=i*hh[i];
-  let wb=0,sb=0,mx=-1,th=128;
-  for(let i=0;i<255;i++){wb+=hh[i];const wf=n-wb;if(!wb||!wf)continue;sb+=i*hh[i];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);if(v>mx){mx=v;th=i}}
-  // komponen terang terbesar
-  const lab=new Int32Array(n),stack=new Int32Array(n);let bestL=0,bestN=0,L=0;
-  for(let i=0;i<n;i++){
-    if(g[i]<=th||lab[i])continue;
-    L++;let sp=0,cnt=0;stack[sp++]=i;lab[i]=L;
-    while(sp){const p=stack[--sp];cnt++;const x=p%sw,y=(p/sw)|0;
-      if(x>0&&g[p-1]>th&&!lab[p-1]){lab[p-1]=L;stack[sp++]=p-1}
-      if(x<sw-1&&g[p+1]>th&&!lab[p+1]){lab[p+1]=L;stack[sp++]=p+1}
-      if(y>0&&g[p-sw]>th&&!lab[p-sw]){lab[p-sw]=L;stack[sp++]=p-sw}
-      if(y<sh-1&&g[p+sw]>th&&!lab[p+sw]){lab[p+sw]=L;stack[sp++]=p+sw}}
-    if(cnt>bestN){bestN=cnt;bestL=L}
-  }
-  if(!bestL||bestN<n*.25)return {c,ok:false};
-  let tl=[0,1e9],br=[0,-1e9],tr=[0,-1e9],bl=[0,1e9];
-  for(let i=0;i<n;i++){if(lab[i]!==bestL)continue;const x=i%sw,y=(i/sw)|0,a=x+y,b=x-y;
-    if(a<tl[1]){tl=[i,a]}if(a>br[1]){br=[i,a]}if(b>tr[1]){tr=[i,b]}if(b<bl[1]){bl=[i,b]}}
-  const P=[tl,tr,br,bl].map(q=>[q[0]%sw,(q[0]/sw)|0]);
-  const m=Math.max(2,sw*.012);
-  if(P.some(q=>q[0]<m||q[1]<m||q[0]>sw-1-m||q[1]>sh-1-m))return {c,ok:false}; // kertas menyentuh tepi foto
-  let ar=0;for(let i=0;i<4;i++){const a=P[i],b=P[(i+1)%4];ar+=a[0]*b[1]-b[0]*a[1]}
-  if(Math.abs(ar)/2<n*.3)return {c,ok:false};
-  const cr=(a,b,d)=>(b[0]-a[0])*(d[1]-b[1])-(b[1]-a[1])*(d[0]-b[0]);
-  const sg=cr(P[0],P[1],P[2])>0;
-  for(let i=0;i<4;i++)if((cr(P[i],P[(i+1)%4],P[(i+2)%4])>0)!==sg)return {c,ok:false}; // tidak cembung
-  const dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]),
-    wT=dist(P[0],P[1]),wB=dist(P[3],P[2]),hL=dist(P[0],P[3]),hR=dist(P[1],P[2]),
-    ratio=((hL+hR)/2)/((wT+wB)/2);
-  if(ratio<1.1||ratio>1.9||Math.min(wT,wB)/Math.max(wT,wB)<.55||Math.min(hL,hR)/Math.max(hL,hR)<.55)return {c,ok:false};
-  // geser sedikit ke dalam agar tepi gelap/bayangan tidak ikut
-  const cx=(P[0][0]+P[1][0]+P[2][0]+P[3][0])/4,cy=(P[0][1]+P[1][1]+P[2][1]+P[3][1])/4;
-  const Q=P.map(q=>[(q[0]+(cx-q[0])*.004)/sc,(q[1]+(cy-q[1])*.004)/sc]);
-  // homografi persegi satuan -> segiempat (Heckbert)
-  const [x0,y0]=Q[0],[x1,y1]=Q[1],[x2,y2]=Q[2],[x3,y3]=Q[3];
-  const dx1=x1-x2,dx2=x3-x2,dx3=x0-x1+x2-x3,dy1=y1-y2,dy2=y3-y2,dy3=y0-y1+y2-y3,den=dx1*dy2-dx2*dy1;
-  let gg=0,hq=0;if(Math.abs(den)>1e-9){gg=(dx3*dy2-dx2*dy3)/den;hq=(dx1*dy3-dx3*dy1)/den}
-  const A=x1-x0+gg*x1,B=x3-x0+hq*x3,Cc=x0,D=y1-y0+gg*y1,E=y3-y0+hq*y3,F=y0;
-  const oW=W,oH=Math.min(3000,Math.round(W*ratio)),o=document.createElement('canvas');o.width=oW;o.height=oH;
-  const ox=o.getContext('2d'),src=c.getContext('2d',{willReadFrequently:true}).getImageData(0,0,W,H).data,out=ox.createImageData(oW,oH),od=out.data;
-  for(let y=0;y<oH;y++){const v=y/(oH-1);
-    for(let x=0;x<oW;x++){
-      const u=x/(oW-1),q=gg*u+hq*v+1,sx=(A*u+B*v+Cc)/q,sy=(D*u+E*v+F)/q,i=(y*oW+x)*4;
-      if(sx<0||sy<0||sx>=W-1||sy>=H-1){od[i]=od[i+1]=od[i+2]=255;od[i+3]=255;continue}
-      const ix=sx|0,iy=sy|0,fx=sx-ix,fy=sy-iy,p=(iy*W+ix)*4,p2=p+W*4,
-        w00=(1-fx)*(1-fy),w10=fx*(1-fy),w01=(1-fx)*fy,w11=fx*fy;
-      od[i]=src[p]*w00+src[p+4]*w10+src[p2]*w01+src[p2+4]*w11;
-      od[i+1]=src[p+1]*w00+src[p+5]*w10+src[p2+1]*w01+src[p2+5]*w11;
-      od[i+2]=src[p+2]*w00+src[p+6]*w10+src[p2+2]*w01+src[p2+6]*w11;
-      od[i+3]=255}}
-  ox.putImageData(out,0,0);c.width=0;
-  return {c:o,ok:true};
-}
-// ratakan pencahayaan: perkirakan warna kertas per area (bayangan/gradasi), bagi, lalu naikkan kontras -> kertas putih bersih, coretan gelap
-function enh(s){
-  const {g,w,h}=s,B=16,gw=Math.ceil(w/B),gh=Math.ceil(h/B),bgm=new Float32Array(gw*gh);
-  for(let by=0;by<gh;by++)for(let bx=0;bx<gw;bx++){
-    let m=0;const ye=Math.min(h,(by+1)*B),xe=Math.min(w,(bx+1)*B);
-    for(let y=by*B;y<ye;y++){const o=y*w;for(let x=bx*B;x<xe;x++)if(g[o+x]>m)m=g[o+x]}
-    bgm[by*gw+bx]=m;
-  }
-  const sm=new Float32Array(gw*gh);
-  for(let by=0;by<gh;by++)for(let bx=0;bx<gw;bx++){let t=0,c=0;
-    for(let dy=-2;dy<=2;dy++)for(let dx=-2;dx<=2;dx++){const yy=by+dy,xx=bx+dx;if(yy>=0&&yy<gh&&xx>=0&&xx<gw){t+=bgm[yy*gw+xx];c++}}
-    sm[by*gw+bx]=t/c}
-  const out=new Uint8Array(w*h),lo=.55,hi=.93;
-  for(let y=0;y<h;y++){
-    const fy=Math.min(gh-1,Math.max(0,(y+.5)/B-.5)),y0=fy|0,y1=Math.min(gh-1,y0+1),ty=fy-y0;
-    for(let x=0;x<w;x++){
-      const fx=Math.min(gw-1,Math.max(0,(x+.5)/B-.5)),x0=fx|0,x1=Math.min(gw-1,x0+1),tx=fx-x0,
-        bg=Math.max(40,(sm[y0*gw+x0]*(1-tx)+sm[y0*gw+x1]*tx)*(1-ty)+(sm[y1*gw+x0]*(1-tx)+sm[y1*gw+x1]*tx)*ty),
-        r=g[y*w+x]/bg;let t=(r-lo)/(hi-lo);t=t<0?0:t>1?1:t;
-        out[y*w+x]=(255*t*t*(3-2*t))|0}
-  }
-  return out;
-}
 // foto: potong area tabel, jadikan abu-abu, kecilkan sampai <= 30 KB
 function packPhoto(s){
   const W=s.V[36]-s.V[0],x0=Math.max(0,Math.round(s.V[0]-.02*W)),x1=Math.min(s.w,Math.round(s.V[36]+.02*W)),y0=Math.max(0,Math.round(s.H[0]-.14*W)),y1=Math.min(s.h,Math.round(s.H[11]+.02*W)),cw=x1-x0,ch=y1-y0;
-  const t=document.createElement('canvas');t.width=cw;t.height=ch;const tx=t.getContext('2d'),im=tx.createImageData(cw,ch),d=im.data,G=s.ge||s.g,k=s.ge?1:240/Math.max(60,s.bg);
-  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const v=Math.min(255,G[(y0+y)*s.w+x0+x]*k)|0,i=(y*cw+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
+  const t=document.createElement('canvas');t.width=cw;t.height=ch;const tx=t.getContext('2d'),im=tx.createImageData(cw,ch),d=im.data,k=240/Math.max(60,s.bg);
+  for(let y=0;y<ch;y++)for(let x=0;x<cw;x++){const v=Math.min(255,s.g[(y0+y)*s.w+x0+x]*k)|0,i=(y*cw+x)*4;d[i]=d[i+1]=d[i+2]=v;d[i+3]=255}
   tx.putImageData(im,0,0);
   const c=document.createElement('canvas'),cx=c.getContext('2d');let u='';
   for(const q of [.6,.5,.42,.34,.26])for(const w of [1000,880,760,660,560,480,400,340]){
@@ -921,18 +835,155 @@ $('mtb').addEventListener('change',e=>{
   renderM();if(cur>=0&&S[cur]&&S[cur].g)draw();
   saveSiswa(s).catch(err=>mst('Gagal menyimpan: '+err.message));
 });
+// ===== Perataan foto (mirip vFlat): luruskan perspektif kertas, ratakan cahaya, naikkan kontras =====
+// Inti bekerja pada array piksel (mudah diuji); pembungkus canvas ada di bawah.
+function otsu(g){
+  const h=new Uint32Array(256),tot=g.length;let sum=0;
+  for(let i=0;i<tot;i++)h[g[i]]++;
+  for(let i=0;i<256;i++)sum+=i*h[i];
+  let wb=0,sb=0,best=-1,th=128;
+  for(let t=0;t<256;t++){
+    wb+=h[t];if(!wb)continue;const wf=tot-wb;if(!wf)break;
+    sb+=t*h[t];const mb=sb/wb,mf=(sum-sb)/wf,v=wb*wf*(mb-mf)*(mb-mf);
+    if(v>best){best=v;th=t}
+  }
+  return th;
+}
+// 4 sudut kertas = bidang terang terbesar; urutan TL,TR,BR,BL. null bila tidak meyakinkan.
+function paperQuad(g,w,h){
+  // penutupan abu-abu (maks lalu min) agar garis tabel & tulisan tidak memecah bidang kertas
+  const rank=(src,mx)=>{
+    const r=3,t=new Uint8Array(w*h),o=new Uint8Array(w*h);
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=mx?0:255;for(let k=Math.max(0,x-r);k<=Math.min(w-1,x+r);k++){const a=src[y*w+k];if(mx?a>v:a<v)v=a}t[y*w+x]=v}
+    for(let y=0;y<h;y++)for(let x=0;x<w;x++){let v=mx?0:255;for(let k=Math.max(0,y-r);k<=Math.min(h-1,y+r);k++){const a=t[k*w+x];if(mx?a>v:a<v)v=a}o[y*w+x]=v}
+    return o;
+  };
+  const b=rank(rank(g,true),false);
+  const th=otsu(b),lab=new Int32Array(w*h),st=new Int32Array(w*h);
+  let best=0,bl=0,L=0;
+  for(let i=0;i<b.length;i++){
+    if(b[i]<=th||lab[i])continue;
+    L++;let sp=0,n=0;st[sp++]=i;lab[i]=L;
+    while(sp){
+      const p=st[--sp];n++;const x=p%w,y=(p/w)|0;
+      if(x>0&&b[p-1]>th&&!lab[p-1]){lab[p-1]=L;st[sp++]=p-1}
+      if(x<w-1&&b[p+1]>th&&!lab[p+1]){lab[p+1]=L;st[sp++]=p+1}
+      if(y>0&&b[p-w]>th&&!lab[p-w]){lab[p-w]=L;st[sp++]=p-w}
+      if(y<h-1&&b[p+w]>th&&!lab[p+w]){lab[p+w]=L;st[sp++]=p+w}
+    }
+    if(n>best){best=n;bl=L}
+  }
+  if(best<w*h*.3)return null;
+  let a=[0,0,1e9],c=[0,0,-1e9],d=[0,0,-1e9],e=[0,0,1e9];
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(lab[y*w+x]===bl){
+    const s=x+y,t=x-y;
+    if(s<a[2])a=[x,y,s];
+    if(s>c[2])c=[x,y,s];
+    if(t>d[2])d=[x,y,t];
+    if(t<e[2])e=[x,y,t];
+  }
+  const q=[a,d,c,e].map(p=>[p[0],p[1]]);
+  // luas segiempat harus mendekati luas bidang (kalau jauh, bentuknya bukan kertas)
+  let ar=0;for(let i=0;i<4;i++){const p=q[i],r=q[(i+1)%4];ar+=p[0]*r[1]-r[0]*p[1]}
+  ar=Math.abs(ar)/2;
+  if(ar<=0||best/ar<.8||ar<w*h*.3)return null;
+  return q;
+}
+// homografi: titik tujuan (0,0)(W,0)(W,H)(0,H) -> sudut sumber q
+function homog(q,W,H){
+  const dst=[[0,0],[W,0],[W,H],[0,H]],A=[];
+  for(let i=0;i<4;i++){
+    const [x,y]=dst[i],[u,v]=q[i];
+    A.push([x,y,1,0,0,0,-u*x,-u*y,u]);
+    A.push([0,0,0,x,y,1,-v*x,-v*y,v]);
+  }
+  for(let c=0;c<8;c++){
+    let p=c;for(let r=c+1;r<8;r++)if(Math.abs(A[r][c])>Math.abs(A[p][c]))p=r;
+    [A[c],A[p]]=[A[p],A[c]];
+    for(let r=0;r<8;r++){if(r===c)continue;const f=A[r][c]/A[c][c];for(let k=c;k<9;k++)A[r][k]-=f*A[c][k]}
+  }
+  return A.map((r,i)=>r[8]/r[i]);
+}
+// luruskan: ambil piksel sumber (abu-abu) lewat homografi dengan interpolasi bilinear
+function warpGray(g,sw,sh,q,W,H){
+  const m=homog(q,W,H),o=new Uint8Array(W*H);
+  for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+    const z=m[6]*x+m[7]*y+1,u=(m[0]*x+m[1]*y+m[2])/z,v=(m[3]*x+m[4]*y+m[5])/z;
+    if(u<0||v<0||u>=sw-1||v>=sh-1){o[y*W+x]=255;continue}
+    const x0=u|0,y0=v|0,fx=u-x0,fy=v-y0,i=y0*sw+x0;
+    o[y*W+x]=(g[i]*(1-fx)*(1-fy)+g[i+1]*fx*(1-fy)+g[i+sw]*(1-fx)*fy+g[i+sw+1]*fx*fy)|0;
+  }
+  return o;
+}
+// ratakan cahaya: perkirakan warna kertas lokal (persentil tinggi per blok, dihaluskan), bagi, lalu naikkan kontras
+function flatGray(g,w,h){
+  const B=24,bw=Math.ceil(w/B),bh=Math.ceil(h/B);let bg=new Float32Array(bw*bh);
+  const buf=new Uint8Array(B*B);
+  for(let by=0;by<bh;by++)for(let bx=0;bx<bw;bx++){
+    let n=0;
+    for(let y=by*B;y<Math.min(h,by*B+B);y++)for(let x=bx*B;x<Math.min(w,bx*B+B);x++)buf[n++]=g[y*w+x];
+    const s=buf.slice(0,n).sort();bg[by*bw+bx]=s[Math.floor(n*.85)];
+  }
+  for(let it=0;it<2;it++){
+    const t=new Float32Array(bg.length);
+    for(let y=0;y<bh;y++)for(let x=0;x<bw;x++){
+      let s=0,n=0;
+      for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const xx=x+dx,yy=y+dy;if(xx>=0&&yy>=0&&xx<bw&&yy<bh){s+=bg[yy*bw+xx];n++}}
+      t[y*bw+x]=s/n;
+    }
+    bg=t;
+  }
+  const o=new Uint8Array(w*h);
+  for(let y=0;y<h;y++){
+    const fy=Math.min(bh-1,Math.max(0,y/B-.5)),y0=Math.min(bh-2<0?0:bh-2,fy|0),ty=fy-y0,y1=Math.min(bh-1,y0+1);
+    for(let x=0;x<w;x++){
+      const fx=Math.min(bw-1,Math.max(0,x/B-.5)),x0=Math.min(bw-2<0?0:bw-2,fx|0),tx=fx-x0,x1=Math.min(bw-1,x0+1);
+      const k=bg[y0*bw+x0]*(1-tx)*(1-ty)+bg[y0*bw+x1]*tx*(1-ty)+bg[y1*bw+x0]*(1-tx)*ty+bg[y1*bw+x1]*tx*ty;
+      const n=Math.min(1,g[y*w+x]/Math.max(40,k)*1.05);
+      o[y*w+x]=Math.round(255*Math.pow(n,1.6));
+    }
+  }
+  return o;
+}
+function grayToCanvas(g,w,h){
+  const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d'),im=x.createImageData(w,h),d=im.data;
+  for(let i=0;i<w*h;i++){d[i*4]=d[i*4+1]=d[i*4+2]=g[i];d[i*4+3]=255}
+  x.putImageData(im,0,0);return c;
+}
+// bitmap foto -> canvas lebar TW yang sudah lurus, rata, cerah, kontras. info = apa yang berhasil dilakukan.
+function flattenBitmap(bm){
+  const sw=Math.min(bm.width,2400),sh=Math.round(bm.height*sw/bm.width),big=document.createElement('canvas');
+  big.width=sw;big.height=sh;big.getContext('2d').drawImage(bm,0,0,sw,sh);
+  const gb=toGray(big.getContext('2d').getImageData(0,0,sw,sh).data,sw*sh);big.width=0;
+  const k=320/Math.max(sw,sh),dw=Math.max(8,Math.round(sw*k)),dh=Math.max(8,Math.round(sh*k)),sm=document.createElement('canvas');
+  sm.width=dw;sm.height=dh;sm.getContext('2d').drawImage(bm,0,0,dw,dh);
+  const q=paperQuad(toGray(sm.getContext('2d').getImageData(0,0,dw,dh).data,dw*dh),dw,dh);sm.width=0;
+  let g,W,H,info;
+  if(q){
+    const f=sw/dw,Q=q.map(p=>[p[0]*f,p[1]*f]),dist=(a,b)=>Math.hypot(a[0]-b[0],a[1]-b[1]);
+    const wt=(dist(Q[0],Q[1])+dist(Q[3],Q[2]))/2,ht=(dist(Q[0],Q[3])+dist(Q[1],Q[2]))/2;
+    W=TW;H=Math.round(TW*ht/wt);if(H>3000)H=3000;
+    g=warpGray(gb,sw,sh,Q,W,H);info='kertas diluruskan';
+  }else{
+    W=TW;H=Math.round(sh*TW/sw);
+    const t=document.createElement('canvas');t.width=W;t.height=H;t.getContext('2d').drawImage(bm,0,0,W,H);
+    g=toGray(t.getContext('2d').getImageData(0,0,W,H).data,W*H);t.width=0;info='tepi kertas tidak terdeteksi, hanya dicerahkan';
+  }
+  g=flatGray(g,W,H);
+  return {c:grayToCanvas(g,W,H),info};
+}
+
 $('cam').onchange=async e=>{
   const f=e.target.files[0],i=camI;if(!f||i<0)return;const s=SM[i];
   mst('Membaca lembar '+s.name+'...');
   try{
-    const bm=await createImageBitmap(f);let c=document.createElement('canvas'),fl=false;
-    c.width=TW;c.height=Math.round(bm.height*TW/bm.width);c.getContext('2d',{willReadFrequently:true}).drawImage(bm,0,0,c.width,c.height);
-    if($('flat').checked){await tick();const r=flatten(c);c=r.c;fl=r.ok}
-    Object.assign(s,prep(c));s.rot=0;s.cf=null;s.ncK=null;s.ge=null;detect(s);read(s);
-    if($('flat').checked)s.ge=enh(s);
+    const bm=await createImageBitmap(f);let c,info='';
+    if($('flat').checked){const r=flattenBitmap(bm);c=r.c;info=' · '+r.info}
+    else{c=document.createElement('canvas');c.width=TW;c.height=Math.round(bm.height*TW/bm.width);c.getContext('2d').drawImage(bm,0,0,c.width,c.height)}
+    Object.assign(s,prep(c));s.rot=0;s.cf=null;s.ncK=null;detect(s);read(s);
     s.th=s.dataUrl=packPhoto(s);
     mst('Menyimpan foto...');await saveSiswa(s);
-    mst(s.name+': tersimpan ('+Math.round((s.th.length-23)*.75/1024)+' KB)'+($('flat').checked?(fl?', kertas diratakan.':', tepi kertas tidak terdeteksi penuh (hanya dicerahkan).'):'.')+' Cek hasil di pratinjau.');
+    mst(s.name+': tersimpan ('+Math.round((s.th.length-23)*.75/1024)+' KB'+info+'). Cek hasil di pratinjau.');
     cur=i;renderM();show(i);
   }catch(err){mst('Gagal: '+err.message)}
 };
